@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday Joanna! 🎂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #1a0000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ===== FLOATING HEARTS BACKGROUND ===== */
+        .hearts-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .hearts-bg .heart {
+            position: absolute;
+            bottom: -80px;
+            font-size: 24px;
+            animation: floatUp linear infinite;
+            opacity: 0.3;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== MUSIC BUTTON ===== */
+        .music-btn {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #ff0044, #cc0033);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(255, 0, 68, 0.5);
+            transition: all 0.3s ease;
+        }
+        .music-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(255, 0, 68, 0.7);
+        }
+        .music-btn.playing {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(255,0,68,0.5); }
+            50% { box-shadow: 0 4px 40px rgba(255,0,68,0.9); }
+        }
+
+        /* ===== COUNTDOWN OVERLAY ===== */
+        .countdown-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 9999;
+            background: radial-gradient(ellipse at center, #3d0000 0%, #1a0000 50%, #0d0000 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: opacity 1.5s ease, visibility 1.5s ease;
+        }
+        .countdown-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .countdown-overlay .cd-sparkle {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            animation: fadeInDown 1s ease 0.2s forwards;
+            opacity: 0;
+        }
+        .countdown-overlay .cd-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: #ff4466;
+            text-shadow: 0 0 30px rgba(255,0,68,0.5);
+            margin-bottom: 10px;
+            animation: fadeInUp 1s ease 0.4s forwards;
+            opacity: 0;
+        }
+        .countdown-overlay .cd-subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: #ff9999;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 50px;
+            animation: fadeInUp 1s ease 0.7s forwards;
+            opacity: 0;
+        }
+        .countdown-overlay .cd-timer {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 1s ease 1s forwards;
+            opacity: 0;
+        }
+        .countdown-overlay .cd-box {
+            background: rgba(255, 0, 68, 0.1);
+            border: 2px solid rgba(255, 0, 68, 0.3);
+            border-radius: 16px;
+            padding: 25px 20px;
+            min-width: 110px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .countdown-overlay .cd-box:hover {
+            transform: translateY(-8px);
+            border-color: #ff0044;
+        }
+        .countdown-overlay .cd-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255,0,68,0.5);
+            line-height: 1;
+        }
+        .countdown-overlay .cd-label {
+            font-size: 0.85rem;
+            color: #ff9999;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 8px;
+        }
+        .countdown-overlay .cd-message {
+            margin-top: 50px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            color: #ffcccc;
+            max-width: 500px;
+            line-height: 1.8;
+            animation: fadeInUp 1s ease 1.3s forwards;
+            opacity: 0;
+        }
+        .countdown-overlay .cd-heart {
+            margin-top: 30px;
+            font-size: 2.5rem;
+            animation: heartbeat 1.2s ease-in-out infinite;
+            opacity: 0;
+            animation: fadeInUp 1s ease 1.5s forwards, heartbeat 1.2s ease-in-out 2.5s infinite;
+        }
+        @media (max-width: 768px) {
+            .countdown-overlay .cd-title { font-size: 2.5rem; }
+            .countdown-overlay .cd-box { min-width: 80px; padding: 18px 14px; }
+            .countdown-overlay .cd-number { font-size: 2.5rem; }
+            .countdown-overlay .cd-timer { gap: 12px; }
+        }
+        .main-content { display: none; }
+        .main-content.show { display: block; }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(ellipse at center, #3d0000 0%, #1a0000 70%);
+            padding: 40px 20px;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="80" opacity="0.03">🎂</text></svg>') repeat;
+            background-size: 120px;
+            pointer-events: none;
+        }
+        .hero-subtitle {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 300;
+            font-size: 1.2rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: fadeInDown 1s ease 0.3s forwards;
+        }
+        .hero-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 5rem;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(255,0,68,0.6), 0 0 80px rgba(255,0,68,0.3);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeInUp 1.2s ease 0.6s forwards;
+        }
+        .hero-date {
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: #ff9999;
+            letter-spacing: 4px;
+            opacity: 0;
+            animation: fadeInUp 1s ease 1s forwards;
+        }
+        .hero-emoji {
+            font-size: 4rem;
+            margin-top: 30px;
+            opacity: 0;
+            animation: fadeInUp 1s ease 1.3s forwards;
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            font-size: 0.9rem;
+            color: #ff6b6b;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeInUp 1s ease 1.6s forwards;
+        }
+        .scroll-hint span {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.5rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== SECTION STYLES ===== */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 80px 20px;
+        }
+
+        /* ===== QUOTE SECTIONS ===== */
+        .quote-section {
+            background: linear-gradient(135deg, #2d0000, #1a0000);
+            text-align: center;
+            padding: 100px 20px;
+        }
+        .quote-section .quote-icon {
+            font-size: 4rem;
+            color: #ff0044;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+        .quote-section .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.8rem;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto 20px;
+            color: #ffcccc;
+        }
+        .quote-section .quote-author {
+            font-size: 1rem;
+            color: #ff6b6b;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* ===== PHOTO SECTIONS ===== */
+        .photo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            padding: 100px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .photo-section.reverse { flex-direction: row-reverse; }
+
+        .photo-frame {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+        .photo-frame::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border: 2px solid rgba(255,0,68,0.3);
+            border-radius: 20px;
+            z-index: -1;
+        }
+        .photo-frame img {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(255, 0, 68, 0.3);
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+        }
+        .photo-frame img:hover {
+            transform: scale(1.03) rotate(1deg);
+            box-shadow: 0 30px 80px rgba(255, 0, 68, 0.5);
+        }
+
+        .photo-text {
+            flex: 1;
+            max-width: 450px;
+        }
+        .photo-text h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: #ff4466;
+            margin-bottom: 16px;
+        }
+        .photo-text p {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: #ffcccc;
+            font-weight: 300;
+        }
+
+        /* ===== DIVIDER ===== */
+        .divider {
+            text-align: center;
+            padding: 40px 0;
+            font-size: 2rem;
+            color: #ff0044;
+            opacity: 0.4;
+            letter-spacing: 20px;
+        }
+
+        /* ===== WISHES SECTION ===== */
+        .wishes-section {
+            background: linear-gradient(180deg, #1a0000, #2d0000, #1a0000);
+            text-align: center;
+            padding: 100px 20px;
+        }
+        .wishes-section h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: #ff4466;
+            margin-bottom: 40px;
+        }
+        .wishes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .wish-card {
+            background: rgba(255, 0, 68, 0.08);
+            border: 1px solid rgba(255, 0, 68, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .wish-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(255, 0, 68, 0.2);
+        }
+        .wish-card .wish-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        .wish-card p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #ffcccc;
+            font-weight: 300;
+        }
+
+        /* ===== GALLERY SECTION ===== */
+        .gallery-section {
+            text-align: center;
+            padding: 100px 20px;
+            background: radial-gradient(ellipse at center, #2d0000 0%, #1a0000 70%);
+        }
+        .gallery-section h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: #ff4466;
+            margin-bottom: 50px;
+        }
+        .gallery-row {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .gallery-row img {
+            width: 320px;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 3px solid rgba(255, 0, 68, 0.3);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+        .gallery-row img:hover {
+            transform: scale(1.08);
+            border-color: #ff0044;
+        }
+
+        /* ===== FINAL SECTION ===== */
+        .final-section {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(ellipse at center, #3d0000, #1a0000);
+            padding: 80px 20px;
+        }
+        .final-section h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(255,0,68,0.6);
+            margin-bottom: 20px;
+        }
+        .final-section p {
+            font-size: 1.3rem;
+            color: #ffcccc;
+            max-width: 600px;
+            line-height: 2;
+            font-weight: 300;
+        }
+        .final-section .big-heart {
+            font-size: 6rem;
+            margin-top: 40px;
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero-name { font-size: 3rem; }
+            .photo-section, .photo-section.reverse {
+                flex-direction: column;
+                gap: 30px;
+                padding: 60px 20px;
+            }
+            .photo-text h2 { font-size: 2rem; }
+            .quote-section .quote-text { font-size: 1.3rem; }
+            .final-section h2 { font-size: 2.8rem; }
+            .gallery-row img { width: 280px; height: 220px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== COUNTDOWN OVERLAY (visible until Aug 24) ===== -->
+    <div class="countdown-overlay" id="countdown-overlay">
+        <div class="cd-sparkle">✨🎂✨</div>
+        <h1 class="cd-title">Joanna's Birthday</h1>
+        <p class="cd-subtitle">is coming soon...</p>
+        <div class="cd-timer">
+            <div class="cd-box">
+                <div class="cd-number" id="cd-days">00</div>
+                <div class="cd-label">Days</div>
+            </div>
+            <div class="cd-box">
+                <div class="cd-number" id="cd-hours">00</div>
+                <div class="cd-label">Hours</div>
+            </div>
+            <div class="cd-box">
+                <div class="cd-number" id="cd-mins">00</div>
+                <div class="cd-label">Minutes</div>
+            </div>
+            <div class="cd-box">
+                <div class="cd-number" id="cd-secs">00</div>
+                <div class="cd-label">Seconds</div>
+            </div>
+        </div>
+        <p class="cd-message">
+            Something beautiful is being prepared for someone truly special... 💖<br>
+            Come back on <strong>24th August</strong> for a surprise!
+        </p>
+        <div class="cd-heart">❤️</div>
+    </div>
+
+    <!-- ===== MAIN BIRTHDAY CONTENT (hidden until Aug 24) ===== -->
+    <div class="main-content" id="main-content">
+
+    <!-- Floating Hearts Background -->
+    <div class="hearts-bg" id="hearts-bg"></div>
+
+    <!-- Music Toggle -->
+    <audio id="bg-music" src="assets/birthday_song.mp3" loop></audio>
+    <button class="music-btn" id="music-toggle">🎵 Play Music</button>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+        <p class="hero-subtitle">✨ Happy Birthday ✨</p>
+        <h1 class="hero-name">Joanna Christopher</h1>
+        <p class="hero-date">🎂 24th August 2026 🎂</p>
+        <div class="hero-emoji">🎉🎈🎁🎊</div>
+        <div class="scroll-hint">
+            Scroll Down
+            <span>⌄</span>
+        </div>
+    </section>
+
+    <!-- ===== QUOTE 1 ===== -->
+    <section class="quote-section reveal">
+        <div class="quote-icon">❝</div>
+        <p class="quote-text">
+            The world is a better place because you are in it.
+            Today we celebrate the beautiful soul that you are, Joanna.
+        </p>
+        <p class="quote-author">— A Birthday Tribute</p>
+    </section>
+
+    <!-- ===== PHOTO 1 ===== -->
+    <section class="photo-section reveal">
+        <div class="photo-frame">
+            <img src="assets/photo1.png" alt="Joanna" />
+        </div>
+        <div class="photo-text">
+            <h2>A Beautiful Soul</h2>
+            <p>
+                Your smile lights up every room you walk into.
+                Your kindness touches every heart that meets you.
+                Today is YOUR day, and you deserve every bit of
+                happiness the world has to offer. 💖
+            </p>
+        </div>
+    </section>
+
+    <div class="divider reveal">♥ ♥ ♥</div>
+
+    <!-- ===== QUOTE 2 ===== -->
+    <section class="quote-section reveal">
+        <div class="quote-icon">❝</div>
+        <p class="quote-text">
+            Count your life by smiles, not tears.
+            Count your age by friends, not years.
+        </p>
+        <p class="quote-author">— John Lennon</p>
+    </section>
+
+    <!-- ===== PHOTO 2 ===== -->
+    <section class="photo-section reverse reveal">
+        <div class="photo-frame">
+            <img src="assets/photo2.png" alt="Joanna" />
+        </div>
+        <div class="photo-text">
+            <h2>Cherished Moments</h2>
+            <p>
+                Every moment spent with you is a memory I treasure forever.
+                Your laughter, your grace, your warmth — they make
+                everything brighter and more beautiful. 🌹
+            </p>
+        </div>
+    </section>
+
+    <div class="divider reveal">✦ ✦ ✦</div>
+
+    <!-- ===== QUOTE 3 ===== -->
+    <section class="quote-section reveal">
+        <div class="quote-icon">❝</div>
+        <p class="quote-text">
+            The more you praise and celebrate your life,
+            the more there is in life to celebrate.
+        </p>
+        <p class="quote-author">— Oprah Winfrey</p>
+    </section>
+
+    <!-- ===== PHOTO 3 ===== -->
+    <section class="photo-section reveal">
+        <div class="photo-frame">
+            <img src="assets/photo3.png" alt="Joanna" />
+        </div>
+        <div class="photo-text">
+            <h2>Forever Special</h2>
+            <p>
+                You are one of those rare people who make the world
+                a better place just by being in it. Never change,
+                never dim your light. You are truly extraordinary. ✨
+            </p>
+        </div>
+    </section>
+
+    <div class="divider reveal">♥ ♥ ♥</div>
+
+    <!-- ===== QUOTE 4 ===== -->
+    <section class="quote-section reveal">
+        <div class="quote-icon">❝</div>
+        <p class="quote-text">
+            A friend like you is a gift wrapped in kindness,
+            tied with love, and sealed with laughter.
+        </p>
+        <p class="quote-author">— Unknown</p>
+    </section>
+
+    <!-- ===== GALLERY ===== -->
+    <section class="gallery-section reveal">
+        <h2>Memories We Cherish</h2>
+        <div class="gallery-row">
+            <img src="assets/photo1.png" alt="Memory 1" />
+            <img src="assets/photo2.png" alt="Memory 2" />
+            <img src="assets/photo3.png" alt="Memory 3" />
+        </div>
+    </section>
+
+    <!-- ===== WISHES ===== -->
+    <section class="wishes-section reveal">
+        <h2>Birthday Wishes For You</h2>
+        <div class="wishes-grid">
+            <div class="wish-card">
+                <div class="wish-emoji">🌟</div>
+                <p>May your birthday be the beginning of a year filled with good luck, good health, and much happiness.</p>
+            </div>
+            <div class="wish-card">
+                <div class="wish-emoji">🦋</div>
+                <p>Wishing you a day that is as special in every way as you are. You deserve nothing but the best!</p>
+            </div>
+            <div class="wish-card">
+                <div class="wish-emoji">🌹</div>
+                <p>May all your dreams blossom into beautiful realities. The world is yours, Joanna — go conquer it!</p>
+            </div>
+            <div class="wish-card">
+                <div class="wish-emoji">💫</div>
+                <p>Here's to another year of laughing until it hurts, dealing with stupid people, and keeping each other sane. Love you!</p>
+            </div>
+            <div class="wish-card">
+                <div class="wish-emoji">🎂</div>
+                <p>Age is merely the number of years the world has been enjoying you. And we're so glad you're here!</p>
+            </div>
+            <div class="wish-card">
+                <div class="wish-emoji">💖</div>
+                <p>Every year on your birthday, you get a chance to start new. Make this year your most amazing one yet!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== QUOTE 5 ===== -->
+    <section class="quote-section reveal">
+        <div class="quote-icon">❝</div>
+        <p class="quote-text">
+            She believed she could, so she did.
+            And she will continue to do amazing things —
+            because she is Joanna.
+        </p>
+        <p class="quote-author">— Your Friend, Always</p>
+    </section>
+
+    <!-- ===== FINAL ===== -->
+    <section class="final-section reveal">
+        <h2>Happy Birthday, Joanna!</h2>
+        <p>
+            May your day be filled with love, laughter,
+            and all the things that make you happiest.
+            You are loved more than you know.
+            Here's to you — today and always. 🥂
+        </p>
+        <div class="big-heart">❤️</div>
+        <p style="margin-top: 40px; font-family: 'Great Vibes', cursive; font-size: 2rem; color: #ff6b6b;">
+            — Your always wellwisher and protector 💖
+        </p>
+    </section>
+
+    </div> <!-- end .main-content -->
+
+    <script>
+        // ===== DATE CHECK =====
+        const targetDate = new Date('2026-08-24T00:00:00');
+        const overlay = document.getElementById('countdown-overlay');
+        const mainContent = document.getElementById('main-content');
+
+        function checkDate() {
+            const now = new Date();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                // It's Aug 24 or later — show the birthday page!
+                overlay.classList.add('hidden');
+                mainContent.classList.add('show');
+                clearInterval(countdownTimer);
+                return;
+            }
+
+            // Update countdown numbers
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hrs  = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent  = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hrs).padStart(2, '0');
+            document.getElementById('cd-mins').textContent  = String(mins).padStart(2, '0');
+            document.getElementById('cd-secs').textContent  = String(secs).padStart(2, '0');
+        }
+
+        checkDate();
+        const countdownTimer = setInterval(checkDate, 1000);
+
+        // ===== FLOATING HEARTS =====
+        const heartsContainer = document.getElementById('hearts-bg');
+        const heartSymbols = ['❤', '♥', '💕', '💖', '💗', '✦'];
+        for (let i = 0; i < 30; i++) {
+            const heart = document.createElement('span');
+            heart.classList.add('heart');
+            heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = (Math.random() * 20 + 14) + 'px';
+            heart.style.animationDuration = (Math.random() * 10 + 8) + 's';
+            heart.style.animationDelay = (Math.random() * 10) + 's';
+            heartsContainer.appendChild(heart);
+        }
+
+        // ===== SCROLL REVEAL =====
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // ===== MUSIC CONTROL =====
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+        let isPlaying = false;
+        music.volume = 0.5;
+
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                music.pause();
+                musicBtn.textContent = '🎵 Play Music';
+                musicBtn.classList.remove('playing');
+            } else {
+                music.play();
+                musicBtn.textContent = '🔊 Pause Music';
+                musicBtn.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        });
+    </script>
+</body>
+</html>
+
